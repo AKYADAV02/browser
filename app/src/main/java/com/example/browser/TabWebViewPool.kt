@@ -11,6 +11,7 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -91,9 +92,10 @@ class TabWebViewPool(
     val webView = webViews.remove(tabId) ?: return
     (webView.parent as? ViewGroup)?.removeView(webView)
     webView.stopLoading()
+    webView.webChromeClient = null
+    webView.webViewClient = WebViewClient()
     webView.clearHistory()
     webView.clearFormData()
-    webView.loadUrl(BrowserTabState.ABOUT_BLANK)
     webView.destroy()
   }
 
@@ -250,6 +252,17 @@ class TabWebViewPool(
             canGoBack = view?.canGoBack() == true,
             canGoForward = view?.canGoForward() == true,
           )
+        }
+
+        override fun onRenderProcessGone(
+          view: WebView?,
+          detail: RenderProcessGoneDetail?,
+        ): Boolean {
+          webViews.remove(tabId)
+          (view?.parent as? ViewGroup)?.removeView(view)
+          view?.destroy()
+          mainHandler.post { viewModel.onRenderProcessGone(tabId) }
+          return true
         }
       }
 

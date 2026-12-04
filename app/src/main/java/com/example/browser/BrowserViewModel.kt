@@ -214,6 +214,21 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     updateTab(tabId) { it.copy(title = title) }
   }
 
+  fun onRenderProcessGone(tabId: String) {
+    updateTab(tabId) {
+      it.copy(
+        url = BrowserTabState.ABOUT_BLANK,
+        title = "",
+        progress = 0,
+        isLoading = false,
+        canGoBack = false,
+        canGoForward = false,
+        unlockedHosts = emptySet(),
+        rendererVersion = it.rendererVersion + 1,
+      )
+    }
+  }
+
   fun openTabsSheet() {
     _uiState.update { it.copy(isTabsSheetOpen = true) }
   }

@@ -408,6 +408,8 @@ fun BrowserScreen(
         AndroidView(
           factory = { ctx -> FrameLayout(ctx) },
           update = { container ->
+            @Suppress("UNUSED_VARIABLE")
+            val version = activeTab.rendererVersion
             val targetWebView = webViewPool.getOrCreate(activeTab.id)
             if (container.childCount != 1 || container.getChildAt(0) !== targetWebView) {
               container.removeAllViews()

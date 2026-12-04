@@ -11,6 +11,7 @@ data class BrowserTabState(
   val canGoBack: Boolean = false,
   val canGoForward: Boolean = false,
   val unlockedHosts: Set<String> = emptySet(),
+  val rendererVersion: Int = 0,
 ) {
   companion object {
     const val ABOUT_BLANK = "about:blank"
